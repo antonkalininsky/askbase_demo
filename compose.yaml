@@ -1,0 +1,79 @@
+x-node: &node
+  build:
+    context: .
+    dockerfile: docker/dev.Dockerfile
+  working_dir: /repo
+  environment:
+    CI: 'true'
+  volumes:
+    - .:/repo
+    - root_modules:/repo/node_modules
+    - web_modules:/repo/apps/web/node_modules
+    - api_modules:/repo/apps/api/node_modules
+    # - contracts_modules:/repo/packages/contracts/node_modules
+    - pnpm_store:/pnpm/store
+
+services:
+  deps:
+    <<: *node
+    command: pnpm install --frozen-lockfile --store-dir /pnpm/store
+
+  # contracts:
+  #   <<: *node
+  #   command: pnpm --filter @app/contracts dev
+  #   depends_on:
+  #     deps:
+  #       condition: service_completed_successfully
+  #   healthcheck:
+  #     test: ["CMD", "test", "-f", "packages/contracts/dist/index.js"]
+  #     interval: 2s
+  #     retries: 30
+
+  # db:
+  #   image: postgres:17
+  #   environment:
+  #     POSTGRES_USER: app
+  #     POSTGRES_PASSWORD: app
+  #     POSTGRES_DB: app
+  #   ports: ["5432:5432"]
+  #   volumes: [pg_data:/var/lib/postgresql/data]
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U app"]
+  #     interval: 2s
+  #     retries: 30
+
+  api:
+    <<: *node
+    command: pnpm --filter api start:dev
+    ports: ['3001:3001']
+    environment:
+      CI: 'true'
+      PORT: 3001
+      # DATABASE_URL: postgres://app:app@db:5432/app
+      CORS_ORIGIN: http://localhost:3000
+    depends_on:
+      deps: { condition: service_completed_successfully }
+  #     contracts: { condition: service_healthy }
+  #     db: { condition: service_healthy }
+
+  web:
+    <<: *node
+    command: pnpm --filter web exec next dev -H 0.0.0.0 -p 3000
+    ports: ['3000:3000']
+    environment:
+      CI: 'true'
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+      API_INTERNAL_URL: http://api:3001
+      WATCHPACK_POLLING: 'true'
+    depends_on:
+      deps: { condition: service_completed_successfully }
+    #   contracts: { condition: service_healthy }
+    #   api: { condition: service_started }
+
+volumes:
+  root_modules:
+  web_modules:
+  api_modules:
+  # contracts_modules:
+  pnpm_store:
+  # pg_data:

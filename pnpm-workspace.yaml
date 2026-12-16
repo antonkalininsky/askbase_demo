@@ -1,0 +1,10 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Shared versions: packages reference these as "catalog:".
+catalog:
+  '@types/node': ^24.0.0
+  prettier: ^3.4.2
+  # @nestjs/schematics needs ^6.0.0, eslint-config-next needs <6.1.0.
+  typescript: ~6.0.3

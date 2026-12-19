@@ -13,7 +13,11 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter db generate",
+    "db:migrate": "docker compose run --rm migrate",
+    "db:seed": "docker compose run --rm migrate pnpm --filter db seed",
+    "db:psql": "docker compose exec db psql -U app app"
   },
   "devDependencies": {
     "prettier": "catalog:",

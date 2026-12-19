@@ -10,6 +10,7 @@ x-node: &node
     - root_modules:/repo/node_modules
     - web_modules:/repo/apps/web/node_modules
     - api_modules:/repo/apps/api/node_modules
+    - db_modules:/repo/packages/db/node_modules
     # - contracts_modules:/repo/packages/contracts/node_modules
     - pnpm_store:/pnpm/store
 
@@ -20,7 +21,7 @@ services:
 
   # contracts:
   #   <<: *node
-  #   command: pnpm --filter @app/contracts dev
+  #   command: pnpm --filter contracts dev
   #   depends_on:
   #     deps:
   #       condition: service_completed_successfully
@@ -29,18 +30,41 @@ services:
   #     interval: 2s
   #     retries: 30
 
-  # db:
-  #   image: postgres:17
-  #   environment:
-  #     POSTGRES_USER: app
-  #     POSTGRES_PASSWORD: app
-  #     POSTGRES_DB: app
-  #   ports: ["5432:5432"]
-  #   volumes: [pg_data:/var/lib/postgresql/data]
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U app"]
-  #     interval: 2s
-  #     retries: 30
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports: ['127.0.0.1:5433:5432']
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the temporary server that runs init scripts only listens on a socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U app']
+      interval: 2s
+      retries: 30
+
+  db-watch:
+    <<: *node
+    command: pnpm --filter db dev
+    depends_on:
+      deps: { condition: service_completed_successfully }
+    healthcheck:
+      test: ['CMD', 'test', '-f', 'packages/db/dist/index.js']
+      interval: 2s
+      retries: 30
+
+  migrate:
+    <<: *node
+    command: pnpm --filter db migrate
+    environment:
+      CI: 'true'
+      DATABASE_ADMIN_URL: postgres://app:app@db:5432/app
+    depends_on:
+      deps: { condition: service_completed_successfully }
+      db: { condition: service_healthy }
 
   api:
     <<: *node
@@ -49,12 +73,13 @@ services:
     environment:
       CI: 'true'
       PORT: 3001
-      # DATABASE_URL: postgres://app:app@db:5432/app
+      DATABASE_URL: postgres://app_user:app_user@db:5432/app
       CORS_ORIGIN: http://localhost:3000
     depends_on:
       deps: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
+      db-watch: { condition: service_healthy }
   #     contracts: { condition: service_healthy }
-  #     db: { condition: service_healthy }
 
   web:
     <<: *node
@@ -74,6 +99,7 @@ volumes:
   root_modules:
   web_modules:
   api_modules:
+  db_modules:
   # contracts_modules:
   pnpm_store:
-  # pg_data:
+  pg_data:

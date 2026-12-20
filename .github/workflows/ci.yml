@@ -40,3 +40,8 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      # After Build: apps import the db package from its dist/. Unit tests
+      # only; integration tests need the docker compose stack.
+      - name: Test
+        run: pnpm test:ci

@@ -74,6 +74,8 @@ services:
       CI: 'true'
       PORT: 3001
       DATABASE_URL: postgres://app_user:app_user@db:5432/app
+      # Dev only: any non-empty value works locally; production needs its own secret.
+      JWT_SECRET: dev-jwt-secret-do-not-use-in-production
       CORS_ORIGIN: http://localhost:3000
     depends_on:
       deps: { condition: service_completed_successfully }

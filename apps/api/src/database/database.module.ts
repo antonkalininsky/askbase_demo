@@ -1,9 +1,9 @@
 import { Global, Module } from '@nestjs/common';
-import { TenantDb } from './tenant-db.service.js';
+import { WorkspaceDb } from './workspace-db.service.js';
 
 @Global()
 @Module({
-  providers: [TenantDb],
-  exports: [TenantDb],
+  providers: [WorkspaceDb],
+  exports: [WorkspaceDb],
 })
 export class DatabaseModule {}

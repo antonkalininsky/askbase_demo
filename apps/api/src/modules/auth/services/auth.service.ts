@@ -1,8 +1,11 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
-import { UsersService } from '../../users/services/users.service.js';
-import type { CreateUserInput, User } from '../../users/types/types.js';
+import {
+  UsersService,
+  type CreateUserInput,
+  type User,
+} from '@/modules/users/index.js';
 import type { JwtPayload, LoginInput, LoginResult } from '../types/types.js';
 
 // A valid bcrypt hash that matches no real password. Login compares against it

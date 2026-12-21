@@ -1,7 +1,7 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
-import { AuthService } from '../../../src/modules/auth/services/auth.service.js';
+import { AuthService } from '@/modules/auth/services/auth.service.js';
 
 const JWT_SECRET = 'test-secret';
 const PASSWORD = 'correct horse battery staple';

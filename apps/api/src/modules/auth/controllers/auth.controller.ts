@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
-import type { User } from '../../users/types/types.js';
+import type { User } from '@/modules/users/index.js';
 // A value import, not `import type`: ValidationPipe reads the DTO classes from
 // the parameter metadata at runtime.
 import { LoginDto, RegisterDto } from '../dtos/auth.dto.js';

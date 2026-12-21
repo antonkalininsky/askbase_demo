@@ -31,6 +31,16 @@ This starts both apps in Docker and installs their dependencies inside the conta
 
 To stop the containers, run `pnpm dev:down`. To also delete their volumes, including installed dependencies, run `pnpm dev:reset`.
 
+### Environment variables
+
+Docker Compose sets everything the apps need, so `pnpm dev` works without a `.env` file. To run the API on your machine instead, against the Compose database, create a `.env` in the repo root:
+
+```bash
+cp .env.example .env
+```
+
+The API validates these variables at startup and refuses to start if one is missing or invalid.
+
 ### Code checks
 
 These commands run on your machine, so install the dependencies locally first:

@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 import { and, eq, ilike, sql, users, type SQL } from 'db';
-import { WorkspaceDb } from '../../../database/workspace-db.service.js';
+import { WorkspaceDb } from '@/database/workspace-db.service.js';
 import type {
   CreateUserInput,
   User,

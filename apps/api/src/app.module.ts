@@ -1,12 +1,30 @@
+import { fileURLToPath } from 'node:url';
 import { Module, ValidationPipe } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
-import { AuthModule } from './modules/auth/auth.module.js';
+import { AuthModule } from '@/modules/auth/index.js';
 
 @Module({
-  imports: [DatabaseModule, AuthModule],
+  imports: [
+    // The only place that loads and validates env vars; every other module
+    // reads them through the global ConfigService.
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      // The repo-root .env, resolved from this file rather than the cwd:
+      // src/app.module.ts and dist/app.module.js are at the same depth. A
+      // missing file is skipped, and variables already in the environment
+      // (e.g. set by Compose) win over the file.
+      envFilePath: fileURLToPath(new URL('../../../.env', import.meta.url)),
+      validate: validateEnv,
+    }),
+    DatabaseModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,

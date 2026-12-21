@@ -2,8 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
-import { setupApp } from './../src/app.setup.js';
+import { AppModule } from '@/app.module.js';
+import { setupApp } from '@/app.setup.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;

@@ -1,9 +1,41 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/crates/oxc_linter/src/rules.rs",
+  "plugins": ["typescript", "unicorn", "oxc", "node"],
   "rules": {
     "@typescript-eslint/no-explicit-any": "off",
-    "@typescript-eslint/no-floating-promises": "warn"
+    "@typescript-eslint/no-floating-promises": "warn",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@/modules/*/**", "!@/modules/*/index.js"],
+            "message": "Import another module only through its public API: @/modules/<name>/index.js"
+          },
+          {
+            "group": ["../../*/**"],
+            "message": "Do not reach outside the module with relative paths: import @/modules/<name>/index.js"
+          }
+        ]
+      }
+    ],
+    "node/no-process-env": "error"
   },
+  "overrides": [
+    {
+      "files": ["src/config/**"],
+      "rules": {
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      "files": ["test/**"],
+      "rules": {
+        "no-restricted-imports": "off",
+        "node/no-process-env": "off"
+      }
+    }
+  ],
   "env": {
     "node": true
   }

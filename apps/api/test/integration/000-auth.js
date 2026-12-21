@@ -270,10 +270,26 @@ describe('AuthController (integration)', () => {
     });
 
     it.each([
-      ['a missing password', { email: 'x@y.test' }, 'password should not be empty'],
-      ['an empty password', { email: 'x@y.test', password: '' }, 'password should not be empty'],
-      ['a blank email', { email: '   ', password: 'secret' }, 'email should not be empty'],
-      ['a non-string email', { email: 42, password: 'secret' }, 'email must be a string'],
+      [
+        'a missing password',
+        { email: 'x@y.test' },
+        'password should not be empty',
+      ],
+      [
+        'an empty password',
+        { email: 'x@y.test', password: '' },
+        'password should not be empty',
+      ],
+      [
+        'a blank email',
+        { email: '   ', password: 'secret' },
+        'email should not be empty',
+      ],
+      [
+        'a non-string email',
+        { email: 42, password: 'secret' },
+        'email must be a string',
+      ],
       [
         'an unknown field',
         { email: 'x@y.test', password: 'secret', remember: true },

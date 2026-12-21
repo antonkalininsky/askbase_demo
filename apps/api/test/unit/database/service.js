@@ -1,5 +1,6 @@
+import { ConfigService } from '@nestjs/config';
 import { sql } from 'db';
-import { WorkspaceDb } from '../../../src/database/workspace-db.service.js';
+import { WorkspaceDb } from '@/database/workspace-db.service.js';
 
 // A real WorkspaceDb on a real drizzle + pg Pool. The pool never connects:
 // pool.query (no transaction) and pool.connect (transactions) are stubbed, so
@@ -15,11 +16,13 @@ describe('WorkspaceDb', () => {
   let connection;
 
   const statements = (queryFn) =>
-    queryFn.mock.calls.map(([config, params]) => ({ text: config.text, params }));
+    queryFn.mock.calls.map(([config, params]) => ({
+      text: config.text,
+      params,
+    }));
 
   beforeEach(async () => {
-    vi.stubEnv('DATABASE_URL', DATABASE_URL);
-    workspaceDb = new WorkspaceDb();
+    workspaceDb = new WorkspaceDb(new ConfigService({ DATABASE_URL }));
     pool = (await workspaceDb.runUnscoped(async (db) => db)).$client;
 
     connection = {
@@ -32,7 +35,6 @@ describe('WorkspaceDb', () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    vi.unstubAllEnvs();
     if (!pool.ending) await pool.end();
   });
 
@@ -40,15 +42,6 @@ describe('WorkspaceDb', () => {
     it('connects to DATABASE_URL', () => {
       expect(pool.options.connectionString).toBe(DATABASE_URL);
     });
-
-    it.each([undefined, ''])(
-      'fails fast when DATABASE_URL is %j',
-      (value) => {
-        vi.stubEnv('DATABASE_URL', value);
-
-        expect(() => new WorkspaceDb()).toThrow('DATABASE_URL is not set');
-      },
-    );
   });
 
   describe('run', () => {
@@ -130,7 +123,9 @@ describe('WorkspaceDb', () => {
       });
 
       expect(result).toBe('result');
-      expect(statements(pool.query)).toEqual([{ text: 'select 1', params: [] }]);
+      expect(statements(pool.query)).toEqual([
+        { text: 'select 1', params: [] },
+      ]);
       expect(pool.connect).not.toHaveBeenCalled();
     });
   });

@@ -1,11 +1,17 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { createDb, withWorkspace, type Database, type Transaction } from 'db';
+import type { EnvironmentVariables } from '@/config/env.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class WorkspaceDb implements OnModuleDestroy {
-  private readonly db = createDb(databaseUrl());
+  private readonly db: Database;
+
+  constructor(config: ConfigService<EnvironmentVariables, true>) {
+    this.db = createDb(config.get('DATABASE_URL', { infer: true }));
+  }
 
   /**
    * Runs `fn` in a transaction whose RLS-protected tables (documents) show
@@ -41,10 +47,4 @@ export class WorkspaceDb implements OnModuleDestroy {
   async onModuleDestroy() {
     await this.db.$client.end();
   }
-}
-
-function databaseUrl(): string {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not set');
-  return url;
 }

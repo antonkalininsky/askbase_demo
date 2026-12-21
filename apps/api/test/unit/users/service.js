@@ -1,7 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 import { createDb } from 'db';
-import { UsersService } from '../../../src/modules/users/services/users.service.js';
+import { UsersService } from '@/modules/users/services/users.service.js';
 
 // The service runs on a real drizzle instance; only the pg pool's query is
 // stubbed. So the tests check the SQL and parameters Postgres would get,
@@ -145,7 +145,9 @@ describe('UsersService', () => {
       expect(params).toContain('Alice@Example.com');
       expect(params).toContain('Alice');
 
-      const hash = params.find((p) => typeof p === 'string' && p.startsWith('$2'));
+      const hash = params.find(
+        (p) => typeof p === 'string' && p.startsWith('$2'),
+      );
       expect(bcrypt.getRounds(hash)).toBe(BCRYPT_ROUNDS);
       await expect(bcrypt.compare(input.password, hash)).resolves.toBe(true);
     });

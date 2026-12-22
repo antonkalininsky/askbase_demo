@@ -1,9 +1,10 @@
 import { fileURLToPath } from 'node:url';
 import { Module, ValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { SuccessResponseInterceptor } from './common/interceptors/success-response.interceptor.js';
 import { validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AuthModule } from '@/modules/auth/index.js';
@@ -28,8 +29,9 @@ import { AuthModule } from '@/modules/auth/index.js';
   controllers: [AppController],
   providers: [
     AppService,
-    // Registered here rather than with app.useGlobalPipes in main.ts, so it
-    // also applies to e2e tests that build the app from AppModule.
+    // The global pipe and interceptor are registered here rather than with
+    // app.useGlobal* in main.ts, so they also apply to e2e tests that build
+    // the app from AppModule.
     {
       provide: APP_PIPE,
       useValue: new ValidationPipe({
@@ -40,6 +42,7 @@ import { AuthModule } from '@/modules/auth/index.js';
         transform: true,
       }),
     },
+    { provide: APP_INTERCEPTOR, useClass: SuccessResponseInterceptor },
   ],
 })
 export class AppModule {}

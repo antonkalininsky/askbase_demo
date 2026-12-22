@@ -22,7 +22,7 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/v1')
       .expect(200)
-      .expect('Hello World!');
+      .expect({ success: true, data: 'Hello World!' });
   });
 
   afterEach(async () => {

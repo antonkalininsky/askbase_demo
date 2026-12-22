@@ -1,4 +1,5 @@
 import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import type { ApiResult } from '@/common/types.js';
 import type { User } from '@/modules/users/index.js';
 // A value import, not `import type`: ValidationPipe reads the DTO classes from
 // the parameter metadata at runtime.
@@ -12,14 +13,14 @@ export class AuthController {
 
   // 201 with the created user, 409 if the email is taken.
   @Post('register')
-  public async register(@Body() dto: RegisterDto): Promise<User> {
-    return this.authService.register(dto);
+  public async register(@Body() dto: RegisterDto): Promise<ApiResult<User>> {
+    return { data: await this.authService.register(dto) };
   }
 
   // 200 with { accessToken }, 401 on a wrong email or password.
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  public async login(@Body() dto: LoginDto): Promise<LoginResult> {
-    return this.authService.login(dto);
+  public async login(@Body() dto: LoginDto): Promise<ApiResult<LoginResult>> {
+    return { data: await this.authService.login(dto) };
   }
 }

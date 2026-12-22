@@ -3,7 +3,9 @@
 Askbase is a multi-tenant AI knowledge base SaaS (demo project, work in progress): teams upload documents and get an AI assistant that answers questions with links to the sources. See [README.md](README.md) and [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ## Working rules
+
 s
+
 - **Talk to the user in the same language they use to communicate with you.**.
 - **Write code, comments, commit messages, docs, issues and PRs only in English**, unless told otherwise.
 - **Comments only where they carry information the code cannot**: contracts, invariants, edge cases, security or timing constraints, and why a non-obvious choice was made. Do not add comments that restate what the code plainly does, and no empty or placeholder comments. The existing code (`WorkspaceDb`, `AuthService`, `auth.dto.ts`) shows the intended style.
@@ -55,6 +57,10 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on PRs to `main`:
 - **Module boundaries are lint-enforced** (Oxlint, [.oxlintrc.json](apps/api/.oxlintrc.json)): import another module only through `@/modules/<name>/index.js`, never its internals or via `../../`. Tests are exempt.
 - **Validation**: a global `ValidationPipe` is registered in `AppModule` with `whitelist`, `forbidNonWhitelisted` and `transform`, so unknown body fields return 400. Controllers must import DTO classes as values, not with `import type`, or validation silently stops working.
 - **Versioning**: all routes are served under `/v1` (URI versioning in [app.setup.ts](apps/api/src/app.setup.ts), shared by `main.ts` and e2e tests).
+- **Responses**: the global `SuccessResponseInterceptor` ([src/common/](apps/api/src/common/)) sends every successful HTTP response as `{ success: true, data?, meta? }`.
+  - Handlers return an `ApiResult<D, M>` (`{ data, meta? }`) and declare it as their return type: every other field of the returned object is dropped, so a bare value would arrive as `{ success: true }`.
+  - Mark Server-Sent Events and non-JSON handlers (or their controller) with `@RawResponse()`. `StreamableFile` and non-HTTP transports are never wrapped.
+  - Errors keep NestJS's default `{ statusCode, message, error }` body for now.
 - **Env vars**: loaded and validated once, by `ConfigModule.forRoot` in `AppModule`, against the schema in [config/env.ts](apps/api/src/config/env.ts): `DATABASE_URL`, `JWT_SECRET` (required), `PORT` (default 3001). Missing or invalid ones fail at startup.
   - Read them through the global `ConfigService<EnvironmentVariables, true>`, never `process.env`. Oxlint's `node/no-process-env` enforces this outside `src/config/`.
   - Outside Docker they come from the repo-root `.env` (copy [.env.example](.env.example)). Variables already in the environment, such as the ones `compose.yaml` sets, win over the file.

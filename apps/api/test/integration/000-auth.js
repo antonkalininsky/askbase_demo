@@ -67,16 +67,19 @@ describe('AuthController (integration)', () => {
 
       expect(res.status).toBe(201);
       expect(res.body).toEqual({
-        id: expect.stringMatching(/^[0-9a-f-]{36}$/),
-        email: email('Alice'),
-        name: 'Alice Liddell',
-        createdAt: expect.any(String),
+        success: true,
+        data: {
+          id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+          email: email('Alice'),
+          name: 'Alice Liddell',
+          createdAt: expect.any(String),
+        },
       });
-      expect(new Date(res.body.createdAt).getTime()).not.toBeNaN();
+      expect(new Date(res.body.data.createdAt).getTime()).not.toBeNaN();
 
       const [row] = await findUsers(email('Alice'));
       expect(row).toMatchObject({
-        id: res.body.id,
+        id: res.body.data.id,
         email: email('Alice'),
         name: 'Alice Liddell',
       });
@@ -187,15 +190,18 @@ describe('AuthController (integration)', () => {
         password,
       });
       expect(res.status).toBe(201);
-      user = res.body;
+      user = res.body.data;
     });
 
     it('answers 200 with an access token for the user that expires in an hour', async () => {
       const res = await post('login', { email: email('Carol'), password });
 
       expect(res.status).toBe(200);
-      expect(Object.keys(res.body)).toEqual(['accessToken']);
-      const { header, payload } = decodeJwt(res.body.accessToken);
+      expect(res.body).toEqual({
+        success: true,
+        data: { accessToken: expect.any(String) },
+      });
+      const { header, payload } = decodeJwt(res.body.data.accessToken);
       expect(header.alg).toBe('HS256');
       expect(payload).toEqual({
         sub: user.id,
@@ -214,7 +220,9 @@ describe('AuthController (integration)', () => {
 
       expect(res.status).toBe(200);
       // The token carries the stored email, not what was typed.
-      expect(decodeJwt(res.body.accessToken).payload.email).toBe(user.email);
+      expect(decodeJwt(res.body.data.accessToken).payload.email).toBe(
+        user.email,
+      );
     });
 
     it('answers a wrong password and an unknown email with the same 401', async () => {
